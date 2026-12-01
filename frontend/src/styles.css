@@ -1,0 +1,302 @@
+:root {
+  font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+  color: #16212d;
+  background: #f3f6f8;
+  font-synthesis: none;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  border: 0;
+  border-radius: 8px;
+  padding: 0.65rem 1rem;
+  background: #17324d;
+  color: white;
+  cursor: pointer;
+}
+
+button.secondary {
+  background: #e6edf2;
+  color: #17324d;
+}
+
+button.danger {
+  background: #a33a3a;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.shell {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  padding: 2rem 1.25rem;
+  color: white;
+  background: #10263c;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.brand strong,
+.brand small {
+  display: block;
+}
+
+.brand small {
+  margin-top: 0.2rem;
+  color: #9fb4c7;
+}
+
+.brand-mark {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 10px;
+  background: #20a68b;
+  font-weight: 700;
+}
+
+nav {
+  display: grid;
+  gap: 0.35rem;
+}
+
+nav a {
+  padding: 0.75rem 0.85rem;
+  border-radius: 8px;
+  color: #bed0df;
+  text-decoration: none;
+}
+
+nav a:hover,
+nav a.router-link-active {
+  color: white;
+  background: rgb(255 255 255 / 9%);
+}
+
+.sidebar-note {
+  margin-top: auto;
+  color: #91a7bb;
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+
+main {
+  padding: 2.5rem;
+}
+
+.page {
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.8rem;
+}
+
+p {
+  line-height: 1.65;
+}
+
+.muted {
+  color: #66788a;
+}
+
+.card {
+  padding: 1.25rem;
+  border: 1px solid #dce4ea;
+  border-radius: 12px;
+  background: white;
+}
+
+.grid-two {
+  display: grid;
+  grid-template-columns: minmax(300px, 0.8fr) minmax(420px, 1.2fr);
+  gap: 1rem;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.9rem;
+}
+
+.form-grid label {
+  display: grid;
+  gap: 0.35rem;
+  color: #415466;
+  font-size: 0.86rem;
+}
+
+.span-2 {
+  grid-column: span 2;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  padding: 0.65rem 0.7rem;
+  border: 1px solid #c9d5df;
+  border-radius: 7px;
+  background: white;
+  color: #16212d;
+}
+
+textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 1rem;
+}
+
+.message {
+  padding: 0.75rem 0.9rem;
+  margin-bottom: 1rem;
+  border-radius: 8px;
+  background: #e8f5f1;
+  color: #17624f;
+}
+
+.message.error {
+  background: #f9e9e9;
+  color: #8b2929;
+}
+
+.list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.list-item {
+  padding: 1rem;
+  border: 1px solid #dce4ea;
+  border-radius: 10px;
+  background: white;
+}
+
+.list-item header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.list-item h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-top: 0.65rem;
+  color: #627587;
+  font-size: 0.83rem;
+}
+
+.status {
+  display: inline-flex;
+  padding: 0.25rem 0.55rem;
+  border-radius: 999px;
+  background: #e7eef3;
+  color: #28465f;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.status.confirmed,
+.status.approval_passed {
+  background: #dff3eb;
+  color: #17624f;
+}
+
+.status.rejected,
+.status.conflict {
+  background: #f8e4e4;
+  color: #8b2929;
+}
+
+.empty {
+  padding: 2rem;
+  color: #718394;
+  text-align: center;
+}
+
+code {
+  padding: 0.15rem 0.35rem;
+  border-radius: 4px;
+  background: #edf2f6;
+}
+
+@media (max-width: 900px) {
+  .shell {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    padding: 1rem;
+  }
+
+  nav {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .sidebar-note {
+    display: none;
+  }
+
+  main {
+    padding: 1rem;
+  }
+
+  .grid-two {
+    grid-template-columns: 1fr;
+  }
+}
+
