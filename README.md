@@ -70,6 +70,18 @@ docker compose up --build
 5. 再次确认同一申请，接口返回同一个承诺，不重复占用资源。
 6. 另建同一场地和时段的活动，确认时应进入冲突状态。
 
+## 验证命令
+
+```powershell
+cd backend
+mvn test
+
+cd ..\frontend
+npm run build
+```
+
+仓库包含 GitHub Actions 配置；推送后会自动执行后端测试和前端生产构建。
+
 ## 开发边界
 
 - 当前只验证设计，不接入真实校园系统。
