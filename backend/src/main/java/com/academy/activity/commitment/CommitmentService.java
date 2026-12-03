@@ -30,7 +30,7 @@ public class CommitmentService {
 
     @Transactional(noRollbackFor = BusinessException.class)
     public CommitmentResponse confirm(UUID applicationId, ConfirmRequest request) {
-        ActivityApplication application = activityRepository.findById(applicationId)
+        ActivityApplication application = activityRepository.findByIdForUpdate(applicationId)
                 .orElseThrow(() -> new BusinessException(
                         HttpStatus.NOT_FOUND, "ACTIVITY_NOT_FOUND", "Activity not found"));
 
@@ -49,7 +49,29 @@ public class CommitmentService {
             );
         }
 
+        String requestId = request == null || request.requestId() == null || request.requestId().isBlank()
+                ? UUID.randomUUID().toString()
+                : request.requestId().trim();
+        ReservationCommitment sameRequest = commitmentRepository.findByRequestId(requestId).orElse(null);
+        if (sameRequest != null) {
+            if (sameRequest.getApplicationId().equals(applicationId)) {
+                return CommitmentResponse.from(sameRequest);
+            }
+            throw new BusinessException(
+                    HttpStatus.CONFLICT,
+                    "IDEMPOTENCY_KEY_REUSED",
+                    "The idempotency key is already used by another application"
+            );
+        }
+
         resourceService.lockVenue(application.getVenueId());
+        existing = commitmentRepository
+                .findByApplicationIdAndStatus(applicationId, CommitmentStatus.CONFIRMED)
+                .orElse(null);
+        if (existing != null) {
+            return CommitmentResponse.from(existing);
+        }
+
         long overlaps = commitmentRepository.countOverlaps(
                 application.getVenueId(),
                 CommitmentStatus.CONFIRMED,
@@ -66,9 +88,6 @@ public class CommitmentService {
             );
         }
 
-        String requestId = request == null || request.requestId() == null || request.requestId().isBlank()
-                ? UUID.randomUUID().toString()
-                : request.requestId().trim();
         ReservationCommitment commitment = new ReservationCommitment(
                 application.getId(),
                 application.getVenueId(),

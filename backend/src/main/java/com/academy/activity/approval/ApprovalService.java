@@ -50,8 +50,33 @@ public class ApprovalService {
             throw new BusinessException(
                     HttpStatus.BAD_REQUEST, "INVALID_DECISION", "Decision cannot be PENDING");
         }
+        if ((request.decision() == ApprovalStatus.REJECTED
+                || request.decision() == ApprovalStatus.NEEDS_INFO)
+                && (request.comment() == null || request.comment().isBlank())) {
+            throw new BusinessException(
+                    HttpStatus.BAD_REQUEST,
+                    "DECISION_COMMENT_REQUIRED",
+                    "A comment is required when rejecting or requesting more information"
+            );
+        }
 
-        ApprovalTask task = taskRepository.findById(taskId)
+        ApprovalTask candidate = taskRepository.findById(taskId)
+                .orElseThrow(() -> new BusinessException(
+                        HttpStatus.NOT_FOUND, "APPROVAL_NOT_FOUND", "Approval task not found"));
+
+        ActivityApplication application = activityRepository.findByIdForUpdate(candidate.getApplicationId())
+                .orElseThrow(() -> new BusinessException(
+                        HttpStatus.NOT_FOUND, "ACTIVITY_NOT_FOUND", "Activity not found"));
+        if (application.getStatus() != ActivityStatus.PENDING_APPROVAL
+                && application.getStatus() != ActivityStatus.NEEDS_INFO) {
+            throw new BusinessException(
+                    HttpStatus.CONFLICT,
+                    "INVALID_ACTIVITY_STATUS",
+                    "Approvals can only be decided while the activity is pending"
+            );
+        }
+
+        ApprovalTask task = taskRepository.findByIdForUpdate(taskId)
                 .orElseThrow(() -> new BusinessException(
                         HttpStatus.NOT_FOUND, "APPROVAL_NOT_FOUND", "Approval task not found"));
         if (task.getStatus() != ApprovalStatus.PENDING) {
@@ -61,10 +86,6 @@ public class ApprovalService {
 
         task.decide(request.decision(), request.comment());
         taskRepository.save(task);
-
-        ActivityApplication application = activityRepository.findById(task.getApplicationId())
-                .orElseThrow(() -> new BusinessException(
-                        HttpStatus.NOT_FOUND, "ACTIVITY_NOT_FOUND", "Activity not found"));
 
         List<ApprovalTask> allTasks = taskRepository.findByApplicationId(application.getId());
         if (allTasks.stream().anyMatch(item -> item.getStatus() == ApprovalStatus.REJECTED)) {

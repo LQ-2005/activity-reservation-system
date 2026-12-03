@@ -2,6 +2,7 @@ package com.academy.activity.resource;
 
 import java.time.Instant;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -14,16 +15,22 @@ public class ResourceItem {
 
     @Id
     private String id;
+    @Column(nullable = false)
     private String name;
 
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private ResourceType resourceType;
     private Integer capacity;
 
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private ResourceStatus status;
+    @Column(nullable = false)
     private String sourceSystem;
+    @Column(nullable = false)
     private String sourceVersion;
+    @Column(nullable = false)
     private Instant capturedAt;
 
     protected ResourceItem() {

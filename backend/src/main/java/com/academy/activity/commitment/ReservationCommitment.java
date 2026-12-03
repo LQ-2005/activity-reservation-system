@@ -10,11 +10,18 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "reservation_commitment")
+@Table(
+        name = "reservation_commitment",
+        indexes = {
+                @Index(name = "idx_commitment_resource_window", columnList = "resourceId,status,startAt,endAt"),
+                @Index(name = "idx_commitment_application", columnList = "applicationId")
+        }
+)
 public class ReservationCommitment {
 
     @Id

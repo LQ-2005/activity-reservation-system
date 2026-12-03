@@ -11,11 +11,18 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "approval_task")
+@Table(
+        name = "approval_task",
+        indexes = {
+                @Index(name = "idx_approval_application", columnList = "applicationId"),
+                @Index(name = "idx_approval_role_status", columnList = "assigneeRole,status")
+        }
+)
 public class ApprovalTask {
 
     @Id

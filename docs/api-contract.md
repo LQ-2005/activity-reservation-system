@@ -10,6 +10,7 @@
 | `POST` | `/api/activities` | 创建活动草稿 |
 | `GET` | `/api/activities` | 查询活动列表 |
 | `GET` | `/api/activities/{id}` | 查询活动详情与状态 |
+| `PUT` | `/api/activities/{id}` | 编辑草稿或要求补充的活动 |
 | `POST` | `/api/activities/{id}/submit` | 提交申请并生成审批任务 |
 | `GET` | `/api/approvals?assigneeRole=...&status=PENDING` | 查询角色待办 |
 | `POST` | `/api/approvals/{id}/decision` | 批准、驳回或要求补充 |
@@ -67,4 +68,14 @@ DRAFT
   "timestamp": "2026-12-01T08:00:00Z"
 }
 ```
+
+## 业务规则
+
+- 创建或编辑活动时，参与人数不能超过所选场地容量。
+- 只有 `DRAFT` 或 `NEEDS_INFO` 状态的活动可以编辑和重新提交。
+- `REJECTED` 和 `NEEDS_INFO` 审批必须填写意见。
+- 重新提交会删除旧审批任务，并按照最新活动信息重新生成审批任务。
+- 审批未全部通过时，确认接口返回 `409 APPROVAL_NOT_COMPLETE`。
+- 同一场地时间重叠时，确认接口返回 `409 RESERVATION_CONFLICT`，活动进入 `CONFLICT`。
+- 同一申请重复确认返回已有承诺；同一幂等键用于其他申请时返回 `409 IDEMPOTENCY_KEY_REUSED`。
 

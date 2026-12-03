@@ -10,13 +10,20 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
 @Entity
-@Table(name = "activity_application")
+@Table(
+        name = "activity_application",
+        indexes = {
+                @Index(name = "idx_activity_status_start", columnList = "status,startAt"),
+                @Index(name = "idx_activity_organizer", columnList = "organizerRef")
+        }
+)
 public class ActivityApplication {
 
     @Id
@@ -163,6 +170,30 @@ public class ActivityApplication {
 
     public void setStatus(ActivityStatus status) {
         this.status = status;
+    }
+
+    public void updateDetails(
+            String title,
+            ActivityType activityType,
+            String organizerRef,
+            Integer participantCount,
+            OpenScope openScope,
+            RiskLevel riskLevel,
+            String venueId,
+            boolean requiresEquipment,
+            Instant startAt,
+            Instant endAt
+    ) {
+        this.title = title;
+        this.activityType = activityType;
+        this.organizerRef = organizerRef;
+        this.participantCount = participantCount;
+        this.openScope = openScope;
+        this.riskLevel = riskLevel;
+        this.venueId = venueId;
+        this.requiresEquipment = requiresEquipment;
+        this.startAt = startAt;
+        this.endAt = endAt;
     }
 
     public String getPolicySnapshot() {

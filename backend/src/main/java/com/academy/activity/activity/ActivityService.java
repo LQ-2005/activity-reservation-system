@@ -6,6 +6,7 @@ import java.util.UUID;
 
 import com.academy.activity.approval.ApprovalService;
 import com.academy.activity.common.BusinessException;
+import com.academy.activity.resource.ResourceItem;
 import com.academy.activity.resource.ResourceService;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -30,15 +31,11 @@ public class ActivityService {
 
     @Transactional
     public ActivityResponse create(CreateActivityRequest request) {
-        if (!request.endAt().isAfter(request.startAt())) {
-            throw new BusinessException(
-                    HttpStatus.BAD_REQUEST, "INVALID_TIME_RANGE", "End time must be after start time");
-        }
-        resourceService.requireVenue(request.venueId());
+        validateRequest(request);
         ActivityApplication application = new ActivityApplication(
-                request.title(),
+                request.title().trim(),
                 request.activityType(),
-                request.organizerRef(),
+                request.organizerRef().trim(),
                 request.participantCount(),
                 request.openScope(),
                 request.riskLevel(),
@@ -64,7 +61,7 @@ public class ActivityService {
 
     @Transactional
     public ActivityResponse submit(UUID id) {
-        ActivityApplication application = require(id);
+        ActivityApplication application = requireForUpdate(id);
         if (application.getStatus() != ActivityStatus.DRAFT
                 && application.getStatus() != ActivityStatus.NEEDS_INFO) {
             throw new BusinessException(
@@ -76,11 +73,60 @@ public class ActivityService {
         return ActivityResponse.from(application);
     }
 
+    @Transactional
+    public ActivityResponse update(UUID id, CreateActivityRequest request) {
+        ActivityApplication application = requireForUpdate(id);
+        if (application.getStatus() != ActivityStatus.DRAFT
+                && application.getStatus() != ActivityStatus.NEEDS_INFO) {
+            throw new BusinessException(
+                    HttpStatus.CONFLICT,
+                    "INVALID_ACTIVITY_STATUS",
+                    "Only draft or returned activities can be edited"
+            );
+        }
+        validateRequest(request);
+        application.updateDetails(
+                request.title().trim(),
+                request.activityType(),
+                request.organizerRef().trim(),
+                request.participantCount(),
+                request.openScope(),
+                request.riskLevel(),
+                request.venueId(),
+                request.requiresEquipment(),
+                request.startAt(),
+                request.endAt()
+        );
+        return ActivityResponse.from(repository.save(application));
+    }
+
     @Transactional(readOnly = true)
     public ActivityApplication require(UUID id) {
         return repository.findById(id)
                 .orElseThrow(() -> new BusinessException(
                         HttpStatus.NOT_FOUND, "ACTIVITY_NOT_FOUND", "Activity not found: " + id));
+    }
+
+    @Transactional
+    public ActivityApplication requireForUpdate(UUID id) {
+        return repository.findByIdForUpdate(id)
+                .orElseThrow(() -> new BusinessException(
+                        HttpStatus.NOT_FOUND, "ACTIVITY_NOT_FOUND", "Activity not found: " + id));
+    }
+
+    private void validateRequest(CreateActivityRequest request) {
+        if (!request.endAt().isAfter(request.startAt())) {
+            throw new BusinessException(
+                    HttpStatus.BAD_REQUEST, "INVALID_TIME_RANGE", "End time must be after start time");
+        }
+        ResourceItem venue = resourceService.requireVenue(request.venueId());
+        if (venue.getCapacity() != null && request.participantCount() > venue.getCapacity()) {
+            throw new BusinessException(
+                    HttpStatus.BAD_REQUEST,
+                    "VENUE_CAPACITY_EXCEEDED",
+                    "Participant count exceeds venue capacity"
+            );
+        }
     }
 }
 

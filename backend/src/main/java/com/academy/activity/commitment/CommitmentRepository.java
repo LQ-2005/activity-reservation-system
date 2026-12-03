@@ -10,6 +10,8 @@ import org.springframework.data.repository.query.Param;
 
 public interface CommitmentRepository extends JpaRepository<ReservationCommitment, UUID> {
 
+    Optional<ReservationCommitment> findByRequestId(String requestId);
+
     Optional<ReservationCommitment> findByApplicationIdAndStatus(
             UUID applicationId,
             CommitmentStatus status
