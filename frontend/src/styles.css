@@ -300,3 +300,39 @@ code {
   }
 }
 
+
+
+.workspace-filters {
+  margin-bottom: 1rem;
+}
+
+.workspace-detail {
+  margin-top: 1rem;
+}
+
+.workspace-detail h2 {
+  margin: 0;
+}
+
+.detail-fields {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.5rem 1rem;
+}
+
+.detail-fields dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.task-comment {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 0.75rem;
+}
+
+.saved-comment {
+  margin-bottom: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
