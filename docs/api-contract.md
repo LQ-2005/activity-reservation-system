@@ -16,6 +16,15 @@
 | `POST` | `/api/activities/{id}/confirm` | 校验并形成整单资源承诺 |
 | `GET` | `/api/activities/{id}/commitment` | 查询有效承诺 |
 | `POST` | `/api/agent/plan` | 生成只读候选，不保存资源 |
+| `GET` | `/api/integration/sources` | 外部来源、版本、同步时间与过期标记 |
+| `POST` | `/api/integration/sync` | 重新同步外部数据 |
+| `GET` | `/api/integration/faults` | 查看故障开关 |
+| `PUT` | `/api/integration/faults` | 设置过期/超时/外部冲突故障 |
+| `GET` | `/api/integration/venues` | 外部场地快照 |
+| `GET` | `/api/integration/assets` | 外部设备快照 |
+| `GET` | `/api/integration/identity/{userId}` | 模拟校园身份与角色 |
+
+`/api/integration/**` 由赵佑赫负责，详见 `docs/integration-poc.md`。
 
 ## 状态
 
@@ -67,4 +76,19 @@ DRAFT
   "timestamp": "2026-12-01T08:00:00Z"
 }
 ```
+
+## 集成与 Agent 边界（赵佑赫）
+
+外部数据校验在确认接口之前执行，错误码：
+
+| 错误码 | HTTP | 触发 |
+|---|---|---|
+| `EXTERNAL_DATA_EXPIRED` | 409 | 外部快照过期，需重新同步 |
+| `EXTERNAL_SOURCE_TIMEOUT` | 503 | 外部系统超时，可重试 |
+| `EXTERNAL_RESERVATION_CONFLICT` | 409 | 外部系统显示场地已被占用 |
+| `EXTERNAL_VENUE_NOT_FOUND` | 404 | 外部快照缺少该场地 |
+| `AGENT_WRITE_FORBIDDEN` | 403 | Agent 身份调用写接口 |
+
+请求头 `X-Actor-Role: AGENT` 表示 Agent 身份：只允许 `GET` 与
+`POST /api/agent/plan`，其余写接口返回 403。
 
