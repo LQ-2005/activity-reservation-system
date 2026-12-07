@@ -23,3 +23,8 @@ springdoc:
   swagger-ui:
     path: /swagger-ui.html
 
+integration:
+  snapshot:
+    # How long mirrored external campus data stays trustworthy (ISO-8601).
+    ttl: PT10M
+
