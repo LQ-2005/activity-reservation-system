@@ -1,18 +1,24 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { api } from '../api/client'
+import { api, errorMessage } from '../api/client'
 import type { AgentPlan } from '../types'
 
 const description = ref('12 月 10 日晚 18:00 举办技术讲座，60 人参加，需要投影仪和音响。')
 const result = ref<AgentPlan | null>(null)
 const error = ref('')
+const loading = ref(false)
 
 async function plan() {
+  if (loading.value) return
+  loading.value = true
   error.value = ''
   try {
     result.value = await api.plan(description.value)
   } catch (cause) {
-    error.value = cause instanceof Error ? cause.message : String(cause)
+    result.value = null
+    error.value = errorMessage(cause)
+  } finally {
+    loading.value = false
   }
 }
 </script>
@@ -35,13 +41,13 @@ async function plan() {
           <textarea v-model="description"></textarea>
         </label>
         <div class="actions">
-          <button @click="plan">生成候选</button>
+          <button :disabled="loading" @click="plan">{{ loading ? '正在生成…' : '生成候选' }}</button>
         </div>
       </div>
 
       <div class="card">
-        <div v-if="error" class="message error">{{ error }}</div>
-        <template v-if="result">
+        <div v-if="error" class="message error" role="alert">{{ error }}</div>
+        <template v-else-if="result">
           <span class="status">{{ result.mode }}</span>
           <p>{{ result.message }}</p>
           <div v-for="candidate in result.candidates" :key="candidate.venueId" class="list-item">

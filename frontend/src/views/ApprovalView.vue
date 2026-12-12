@@ -1,91 +1,134 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
-import { api } from '../api/client'
-import type { Activity, Approval, ApprovalStatus } from '../types'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { api, errorMessage } from '../api/client'
+import { approvalRoles, approvalStatuses, approvalTypes, labelFor } from '../display'
+import type { Activity, Approval, ApprovalDecision, ApprovalStatus } from '../types'
+import { useQuery } from '../useQuery'
 
-const roles = ['VENUE_MANAGER', 'EQUIPMENT_MANAGER', 'SECURITY_MANAGER']
 const role = ref('VENUE_MANAGER')
-const approvals = ref<Approval[]>([])
-const activities = ref<Record<string, Activity>>({})
-const comment = ref('')
-const error = ref('')
+const status = ref<ApprovalStatus>('PENDING')
+const comments = ref<Record<string, string>>({})
+const pending = reactive(new Set<string>())
+const actionError = ref('')
 const message = ref('')
+let roleVersion = 0
 
-async function load() {
-  error.value = ''
+const tasks = useQuery<Approval[]>()
+const activities = useQuery<Activity[]>()
+const { data: approvals, loading, error } = tasks
+const { loading: loadingActivities, error: activitiesError } = activities
+const activityById = computed(() => new Map(activities.data.value?.map((item) => [item.id, item])))
+
+function load() {
+  const selectedRole = role.value
+  const selectedStatus = status.value
+  return tasks.run(() => api.listApprovals(selectedRole, selectedStatus))
+}
+
+function loadActivities() {
+  return activities.run(api.listActivities)
+}
+
+watch(role, () => {
+  roleVersion++
+  comments.value = {}
+  message.value = ''
+  actionError.value = ''
+}, { flush: 'sync' })
+
+watch([role, status], () => {
+  tasks.reset()
+  void load()
+}, { flush: 'sync' })
+
+async function decide(task: Approval, decision: ApprovalDecision) {
+  if (task.status !== 'PENDING' || pending.has(task.id)) return
+  const version = roleVersion
+  pending.add(task.id)
+  message.value = ''
+  actionError.value = ''
   try {
-    approvals.value = await api.listApprovals(role.value)
-    const uniqueIds = [...new Set(approvals.value.map((item) => item.applicationId))]
-    const rows = await Promise.all(uniqueIds.map((id) => api.listActivities()))
-    activities.value = Object.fromEntries(
-      rows.flat().filter((item) => uniqueIds.includes(item.id)).map((item) => [item.id, item]),
-    )
+    const result = await api.decideApproval(task.id, decision, comments.value[task.id] ?? '')
+    if (version === roleVersion) {
+      message.value = `审批结果已保存：${labelFor(approvalStatuses, result.task.status)}`
+      delete comments.value[task.id]
+    }
   } catch (cause) {
-    error.value = cause instanceof Error ? cause.message : String(cause)
+    if (version === roleVersion) actionError.value = errorMessage(cause)
+  } finally {
+    if (role.value === task.assigneeRole) await load()
+    pending.delete(task.id)
   }
 }
 
-async function decide(id: string, decision: ApprovalStatus) {
-  error.value = ''
-  try {
-    await api.decideApproval(id, decision, comment.value)
-    message.value = `审批结果已保存：${decision}`
-    comment.value = ''
-    await load()
-  } catch (cause) {
-    error.value = cause instanceof Error ? cause.message : String(cause)
-  }
-}
-
-onMounted(load)
+onMounted(() => {
+  void load()
+  void loadActivities()
+})
 </script>
 
 <template>
   <section class="page">
     <header class="page-header">
-      <div>
-        <h1>统一审批收件箱</h1>
-        <p class="muted">切换审批角色，处理由活动性质、人数和资源类型生成的待办。</p>
-      </div>
+      <h1>审批工作区</h1>
+      <button class="secondary" :disabled="loading" @click="load">刷新任务</button>
     </header>
 
-    <div class="card" style="margin-bottom: 1rem">
-      <div class="form-grid">
-        <label>
-          当前审批角色
-          <select v-model="role" @change="load">
-            <option v-for="item in roles" :key="item" :value="item">{{ item }}</option>
-          </select>
-        </label>
-        <label>
-          审批意见
-          <input v-model="comment" placeholder="可选" />
-        </label>
-      </div>
+    <div class="card form-grid workspace-filters">
+      <label>
+        当前审批角色
+        <select v-model="role">
+          <option v-for="(label, value) in approvalRoles" :key="value" :value="value">{{ label }}</option>
+        </select>
+      </label>
+      <label>
+        任务状态
+        <select v-model="status">
+          <option v-for="(label, value) in approvalStatuses" :key="value" :value="value">{{ label }}</option>
+        </select>
+      </label>
     </div>
 
-    <div v-if="message" class="message">{{ message }}</div>
-    <div v-if="error" class="message error">{{ error }}</div>
+    <div v-if="message" class="message" role="status">{{ message }}</div>
+    <div v-if="actionError" class="message error" role="alert">{{ actionError }}</div>
+    <p v-if="loadingActivities" role="status">正在读取活动名称和场地…</p>
+    <div v-if="activitiesError" class="message error" role="alert">
+      活动信息加载失败。{{ activitiesError }}
+      <button class="secondary" @click="loadActivities">重试活动信息</button>
+    </div>
 
-    <div class="list">
+    <p v-if="loading" role="status">正在加载审批任务…</p>
+    <div v-else-if="error" class="message error" role="alert">
+      {{ error }}
+      <button class="secondary" @click="load">重试任务</button>
+    </div>
+    <div v-else class="list">
       <article v-for="task in approvals" :key="task.id" class="list-item">
         <header>
-          <h3>{{ activities[task.applicationId]?.title ?? task.applicationId.slice(0, 8) }}</h3>
-          <span class="status">{{ task.approvalType }}</span>
+          <h3>{{ activityById.get(task.applicationId)?.title ?? `申请 ${task.applicationId}` }}</h3>
+          <span class="status">{{ labelFor(approvalStatuses, task.status) }}</span>
         </header>
         <div class="meta">
-          <span>申请 {{ task.applicationId.slice(0, 8) }}</span>
-          <span>审批人 {{ task.assigneeRole }}</span>
-          <span>{{ activities[task.applicationId]?.venueId }}</span>
+          <span>{{ labelFor(approvalTypes, task.approvalType) }}审批</span>
+          <span>{{ labelFor(approvalRoles, task.assigneeRole) }}</span>
+          <span v-if="activityById.has(task.applicationId)">{{ activityById.get(task.applicationId)?.venueId }}</span>
         </div>
-        <div class="actions">
-          <button @click="decide(task.id, 'APPROVED')">批准</button>
-          <button class="secondary" @click="decide(task.id, 'NEEDS_INFO')">要求补充</button>
-          <button class="danger" @click="decide(task.id, 'REJECTED')">驳回</button>
-        </div>
+        <template v-if="task.status === 'PENDING'">
+          <label class="task-comment">
+            审批意见（可选）
+            <input v-model="comments[task.id]" maxlength="500" :disabled="pending.has(task.id)" />
+          </label>
+          <div class="actions">
+            <button :disabled="pending.has(task.id)" @click="decide(task, 'APPROVED')">批准</button>
+            <button class="secondary" :disabled="pending.has(task.id)" @click="decide(task, 'NEEDS_INFO')">要求补充</button>
+            <button class="danger" :disabled="pending.has(task.id)" @click="decide(task, 'REJECTED')">驳回</button>
+          </div>
+        </template>
+        <p v-else class="saved-comment">审批意见：{{ task.comment || '未填写' }}</p>
       </article>
-      <div v-if="approvals.length === 0" class="card empty">当前角色没有待审批任务</div>
+      <div v-if="approvals?.length === 0" class="card empty">
+        当前角色没有「{{ labelFor(approvalStatuses, status) }}」任务
+      </div>
     </div>
   </section>
 </template>
-

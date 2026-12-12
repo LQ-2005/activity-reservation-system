@@ -8,6 +8,7 @@ export type ActivityStatus =
   | 'CONFIRMED'
 
 export type ApprovalStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'NEEDS_INFO'
+export type ApprovalDecision = Exclude<ApprovalStatus, 'PENDING'>
 export type ActivityType = 'CLUB_RECRUITMENT' | 'LECTURE' | 'PERFORMANCE'
 export type OpenScope = 'INTERNAL' | 'CAMPUS' | 'PUBLIC'
 export type RiskLevel = 'LOW' | 'MEDIUM' | 'HIGH'
@@ -60,9 +61,14 @@ export interface Approval {
   approvalType: 'VENUE' | 'EQUIPMENT' | 'SECURITY'
   assigneeRole: string
   status: ApprovalStatus
-  comment?: string
+  comment: string | null
   createdAt: string
-  decidedAt?: string
+  decidedAt: string | null
+}
+
+export interface ApprovalDecisionResponse {
+  task: Approval
+  applicationStatus: ActivityStatus
 }
 
 export interface Commitment {
