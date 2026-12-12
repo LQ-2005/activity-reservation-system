@@ -28,6 +28,15 @@ const businessMessages: Record<string, string> = {
   APPROVAL_NOT_COMPLETE: '审批尚未全部通过，请刷新并查看审批进度。',
   RESERVATION_CONFLICT: '所选场地在该时段已被占用，资源确认失败。',
   APPROVAL_ALREADY_DECIDED: '该任务已经处理，请刷新任务列表。',
+  EXTERNAL_DATA_EXPIRED: '外部数据已过期，请先同步外部数据，再重新确认。',
+  EXTERNAL_SOURCE_TIMEOUT: '外部服务响应超时，请稍后重试。',
+  EXTERNAL_RESERVATION_CONFLICT: '外部系统显示该场地在所选时段已被占用，请另选场地或时段。',
+  EXTERNAL_VENUE_NOT_FOUND: '外部场地数据中找不到该场地，请核对场地或另选场地。',
+  EXTERNAL_VENUE_UNAVAILABLE: '外部系统显示该场地正在维护或已停用，请另选场地。',
+  EXTERNAL_IDENTITY_NOT_FOUND: '外部身份系统中找不到该用户，请核对用户编号。',
+  INVALID_SOURCE: '数据来源参数无效，请选择受支持的数据来源。',
+  INVALID_FAULT_MODE: '故障模式参数无效，请核对所选故障模式。',
+  AGENT_WRITE_FORBIDDEN: 'Agent 仅支持查询和生成候选，请在相应工作区由用户执行写入操作。',
 }
 
 export function errorMessage(cause: unknown) {
