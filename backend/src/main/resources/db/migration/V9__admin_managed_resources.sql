@@ -1,0 +1,5 @@
+ALTER TABLE resource_catalog
+    ADD COLUMN IF NOT EXISTS admin_managed BOOLEAN NOT NULL DEFAULT FALSE;
+
+ALTER TABLE campus_user_projection
+    ADD COLUMN IF NOT EXISTS scopes_configured BOOLEAN NOT NULL DEFAULT FALSE;

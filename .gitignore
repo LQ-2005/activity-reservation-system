@@ -1,10 +1,21 @@
+# Java
 backend/target/
+*.class
+
+# Node
 frontend/node_modules/
 frontend/dist/
-*.tsbuildinfo
-.env
-*.log
+
+# IDE
 .idea/
 .vscode/
 *.iml
 
+# Runtime
+*.log
+.env
+data/
+
+# OS
+.DS_Store
+Thumbs.db

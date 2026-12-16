@@ -1,0 +1,53 @@
+spring:
+  datasource:
+    url: ${TEST_DATABASE_URL:jdbc:postgresql://localhost:5432/activity_reservation}
+    username: ${TEST_DATABASE_USERNAME:activity}
+    password: ${TEST_DATABASE_PASSWORD:activity}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    baseline-version: 0
+    validate-on-migrate: true
+
+app:
+  auth:
+    bootstrap-enabled: true
+    session-hours: 8
+    demo-password: Activity@2026!
+  demo:
+    seed-enabled: false
+  campus:
+    mode: mock
+  booking:
+    cancel-deadline-minutes: 120
+    check-in-open-minutes-before: 30
+    check-in-close-minutes-after: 15
+    equipment-return-grace-minutes: 30
+    no-show-enabled: false
+    no-show-initial-delay-ms: 3600000
+    no-show-sweep-ms: 3600000
+  notification:
+    dispatch-enabled: false
+    initial-delay-ms: 3600000
+    dispatch-interval-ms: 3600000
+  maintenance:
+    auto-process-enabled: false
+    initial-delay-ms: 3600000
+    sweep-ms: 3600000
+  waitlist:
+    expiry-enabled: false
+    initial-delay-ms: 3600000
+    sweep-ms: 3600000
+  agent:
+    expiry-enabled: false
+    initial-delay-ms: 3600000
+    sweep-ms: 3600000
+  analytics:
+    projection-enabled: false
+    initial-delay-ms: 3600000
+    refresh-interval-ms: 3600000
