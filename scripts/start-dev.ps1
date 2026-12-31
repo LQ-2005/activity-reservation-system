@@ -35,10 +35,10 @@ if (-not (Test-Path -LiteralPath $docker)) {
 
 Push-Location $root
 try {
-  & $docker compose up -d db
+  & $docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db
   for ($attempt = 0; $attempt -lt 30; $attempt++) {
     Start-Sleep -Seconds 1
-    $health = & $docker inspect --format "{{.State.Health.Status}}" activity-reservation-system-db-1 2>$null
+    $health = & $docker inspect --format "{{.State.Health.Status}}" (& $docker compose ps -q db) 2>$null
     if ($health -eq "healthy") {
       break
     }

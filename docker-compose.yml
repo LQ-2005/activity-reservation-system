@@ -1,3 +1,5 @@
+name: activity-reservation-g22
+
 services:
   db:
     image: postgres:16
@@ -5,8 +7,6 @@ services:
       POSTGRES_DB: activity_reservation
       POSTGRES_USER: activity
       POSTGRES_PASSWORD: activity
-    ports:
-      - "5432:5432"
     volumes:
       - activity-db:/var/lib/postgresql/data
     healthcheck:
@@ -26,8 +26,6 @@ services:
       AGENT_API_KEY: ${AGENT_API_KEY:-}
       AGENT_MODEL: ${AGENT_MODEL:-}
       AGENT_TIMEOUT_SECONDS: ${AGENT_TIMEOUT_SECONDS:-30}
-    ports:
-      - "8081:8080"
     depends_on:
       db:
         condition: service_healthy
@@ -35,7 +33,7 @@ services:
   frontend:
     build: ./frontend
     ports:
-      - "5173:80"
+      - "127.0.0.1:5173:80"
     depends_on:
       - backend
 

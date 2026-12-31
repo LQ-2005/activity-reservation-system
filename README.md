@@ -26,7 +26,7 @@
 - 活动模板：保存常用场地、设备和人数配置，新建申请时一键填充并可停用模板。
 - 候补预约：资源冲突时加入候补，资源释放后自动匹配并通知，可转正式申请草稿。
 - 替代资源推荐：指定原场地后推荐可用替代场地，并直接带入申请表单。
-- 自然语言规划 Agent：通过多轮对话持续修改日期、时段、人数、场地和设备需求，每轮实时重算候选并保存 120 秒快照，用户确认后生成普通草稿。
+- 自然语言规划 Agent：通过多轮对话持续修改日期、时段、人数、场地和设备需求，每轮实时重算候选并保存 120 秒快照，采纳后复核资源并预填申请表，由用户确认后保存或提交。
 - 全局及资源级预约规则、活动规则快照；提交后的活动按快照执行取消、签到和未到场规则。
 - 每日资源使用投影：从资源分配、借出、归还和异常事实生成最近日期统计。
 
@@ -36,26 +36,27 @@
 activity-reservation-system/
 ├─ backend/                 Spring Boot 后端
 ├─ frontend/                Vue 3 前端
-├─ docs/                    实现基线与模拟系统说明
+├─ docs/                    数据库、认证、模拟系统及资源图片说明
 ├─ scripts/                 Windows 开发脚本
 └─ docker-compose.yml       PostgreSQL 与容器化部署示例
 ```
 
 ## 本地启动
 
+各步骤均从包含 docker-compose.yml 的项目根目录打开新终端。使用 Docker 直接运行完整系统时，请参见“容器化运行”。
+
 ### 1. 数据库
 
 先启动 PostgreSQL：
 
 ```powershell
-cd D:\activity-reservation-system
-docker compose up -d db
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db
 ```
 
 ### 2. 后端
 
 ```powershell
-cd D:\activity-reservation-system\backend
+cd backend
 mvn spring-boot:run
 ```
 
@@ -70,7 +71,7 @@ mvn spring-boot:run
 ### 3. 前端
 
 ```powershell
-cd D:\activity-reservation-system\frontend
+cd frontend
 npm install
 npm run dev
 ```
@@ -182,19 +183,18 @@ Authorization: Bearer <accessToken>
 
 ## 容器化运行
 
-完整容器化启动：
+在“源代码”目录执行以下命令。Docker 会构建前后端，仅在本机开放网页端口 5173。后端和数据库通过容器内部网络通信。服务就绪后打开 http://127.0.0.1:5173/login，演示账号见报告第 3.2 节。
 
 ```powershell
-docker compose up --build
+docker compose up -d --build
 ```
 
-已使用 Docker Desktop 启动 `postgres:16`，并验证活动、审批、资源承诺及资源分配均可持久化。完整容器构建需要 Docker Desktop 能访问镜像仓库；镜像已存在或网络恢复后可直接执行完整容器化启动。
+首次构建需要联网下载镜像和依赖。执行 `docker compose ps` 可查看服务状态，执行 `docker compose down` 可停止服务并保留数据。单独启动数据库供本地开发或测试时，按上文“数据库”一节加载开发配置，将数据库映射到本机 5432 端口。
 
 ## 验证
 
 ```powershell
-cd D:\activity-reservation-system
-docker compose up -d db
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db
 
 cd backend
 mvn test
@@ -207,7 +207,7 @@ npm run build
 ## 当前边界
 
 - 校园身份、资源和门禁均为模拟实现，不代表真实校级接口。
-- 并发、权限、状态一致性和 Agent 指标仍需通过后续测试计划编写并执行完整验证。
+- 第 4 部分列出了本地并发、权限、状态一致性与智能规划的验证范围及局限。
 - 智能规划的语义理解固定调用真实远程模型；资源可用性、冲突判断和候选校验始终由后端确定性规则完成。
 
 ## 远程智能规划模型
